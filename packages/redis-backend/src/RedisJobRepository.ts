@@ -1178,9 +1178,7 @@ export class RedisJobRepository implements JobRepository {
 								type: 'type'
 							};
 							const field = fieldMap[key] || key;
-							// Dates are stored as ISO strings, see jobToHash()
-							const expected = value instanceof Date ? value.toISOString() : String(value);
-							if (jobData[field] !== expected) {
+							if (jobData[field] !== String(value)) {
 								matches = false;
 								break;
 							}
