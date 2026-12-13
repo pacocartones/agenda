@@ -902,6 +902,23 @@ export function agendaTestSuite(config: AgendaTestConfig): void {
 				const result = await agenda.queryJobs({ name: 'unique-no-match' });
 				expect(result.jobs.length).toBe(2);
 			});
+
+			it('should match a Date in the unique query', async () => {
+				const date = new Date(Date.now() + 60000);
+				const save = () =>
+					agenda
+						.create('unique-date', { userId: '123' })
+						.unique({ 'data.userId': '123', nextRunAt: date })
+						.schedule(date)
+						.save();
+
+				const job1 = await save();
+				const job2 = await save();
+
+				const result = await agenda.queryJobs({ name: 'unique-date' });
+				expect(result.jobs.length).toBe(1);
+				expect(job2.attrs._id?.toString()).toBe(job1.attrs._id?.toString());
+			});
 		});
 
 		describe('Job class', () => {
