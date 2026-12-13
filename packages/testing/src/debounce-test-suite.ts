@@ -348,6 +348,33 @@ export function debounceTestSuite(config: DebounceTestConfig): void {
 				expect(job.attrs.nextRunAt!.getTime()).toBeLessThanOrEqual(Date.now() + 1000);
 				expect(job.attrs.nextRunAt!.getTime()).toBeGreaterThanOrEqual(before + 1000);
 			});
+
+			it('probe: a later burst runs once, with its last data', async () => {
+				const runs: unknown[] = [];
+				agenda.define('debounceProbe', async job => {
+					runs.push((job.attrs.data as { value: number }).value);
+				});
+				await agenda.start();
+				const save = (value: number) =>
+					agenda
+						.create('debounceProbe', { key: 'probe', value })
+						.unique({ 'data.key': 'probe' })
+						.debounce(600, { maxWait: 1500 })
+						.save();
+				const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+				await save(1);
+				await sleep(2000);
+				expect(runs).toEqual([1]);
+
+				await save(2);
+				await sleep(300);
+				await save(3);
+				await sleep(300);
+				await save(4);
+				await sleep(1500);
+				expect(runs).toEqual([1, 4]);
+			});
 		});
 
 		describe('debounce with different unique keys', () => {
