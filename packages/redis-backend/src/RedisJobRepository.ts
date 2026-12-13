@@ -1201,7 +1201,7 @@ export class RedisJobRepository implements JobRepository {
 							// belongs to a finished cycle and this save starts a new one. Leading still
 							// needs it after the run, to ignore calls within the window.
 							const cycleEnded =
-								debounce.strategy !== 'leading' && (!jobData.nextRunAt || jobData.nextRunAt === 'null');
+								(!jobData.nextRunAt || jobData.nextRunAt === 'null');
 							const existingDebounceStartedAt = !cycleEnded && jobData.debounceStartedAt && jobData.debounceStartedAt !== 'null'
 								? new Date(jobData.debounceStartedAt)
 								: now;
